@@ -1,0 +1,544 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chart</title>
+    <style>
+      :root {
+        --line-color: #c8c6c4;
+        --line-width: 2px;
+        --connector-height: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: #f3f2f1;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 4px;
+        box-shadow: 0 1.6px 3.6px rgba(0, 0, 0, 0.132);
+        /* Mirrors the SPFx component: the chart responds to THIS container's
+           width (its SharePoint column), not the viewport. */
+        container: orgChart / inline-size;
+      }
+
+      h1 {
+        color: #0078d4;
+        margin-top: 0;
+      }
+
+      .subtitle {
+        color: #666;
+        margin-bottom: 20px;
+      }
+
+      /* ===================================================================
+         Tree layout + adaptive connectors.
+         Each node draws its own connector with pseudo-elements, so the lines
+         always line up regardless of sibling count, card width, screen size,
+         or hierarchy depth. Mirrors CustomOrgChart.module.scss.
+         =================================================================== */
+      .tree-scroll {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 8px;
+      }
+
+      .tree,
+      .tree-children {
+        display: flex;
+        /* `safe center` keeps rows centered when they fit, but falls back to
+           start alignment when a wide subtree overflows — otherwise the left
+           side would be clipped and unreachable by the horizontal scroll. */
+        justify-content: safe center;
+        position: relative;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .tree {
+        padding-top: 0;
+      }
+
+      .tree-children {
+        padding-top: var(--connector-height);
+      }
+
+      .tree-node {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: var(--connector-height) 12px 0 12px;
+        text-align: center;
+      }
+
+      /* Horizontal connector halves */
+      .tree-node::before,
+      .tree-node::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 50%;
+        width: 50%;
+        height: var(--connector-height);
+        border-top: var(--line-width) solid var(--line-color);
+      }
+
+      .tree-node::after {
+        right: auto;
+        left: 50%;
+        border-left: var(--line-width) solid var(--line-color);
+      }
+
+      .tree-node.only-child {
+        padding-top: var(--connector-height);
+      }
+
+      .tree-node.only-child::before,
+      .tree-node.only-child::after {
+        display: none;
+      }
+
+      .tree-node:first-child::before,
+      .tree-node:last-child::after {
+        border: 0 none;
+      }
+
+      .tree-node:last-child::before {
+        border-right: var(--line-width) solid var(--line-color);
+        border-radius: 0 6px 0 0;
+      }
+
+      .tree-node:first-child::after {
+        border-radius: 6px 0 0 0;
+      }
+
+      /* Vertical drop from a parent into its children row */
+      .tree-children::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0;
+        height: var(--connector-height);
+        border-left: var(--line-width) solid var(--line-color);
+      }
+
+      /* Leaf group: direct reports with no reports of their own collapse into a
+         single bordered box laid out in 2 columns, fed by ONE connector line. */
+      .leaf-group {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        padding-top: var(--connector-height);
+      }
+
+      .leaf-group::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 0;
+        height: var(--connector-height);
+        border-left: var(--line-width) solid var(--line-color);
+      }
+
+      .leaf-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid #e6e4e2;
+        border-radius: 10px;
+        background: #faf9f8;
+        align-items: stretch;
+      }
+
+      .leaf-grid.single-column {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .leaf-item {
+        display: flex;
+        min-width: 0;
+      }
+
+      .leaf-item > .card {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+      }
+
+      /* Normally leaf cards keep full-size text. Only when the chart sits in a
+         narrow space (where words would squeeze to a few characters per line) do
+         we step the leaf text down so it still fits. */
+      @container orgChart (max-width: 520px) {
+        .leaf-item .name {
+          font-size: 13px;
+        }
+        .leaf-item .description {
+          font-size: 11px;
+        }
+      }
+      @container orgChart (max-width: 400px) {
+        .leaf-item .name {
+          font-size: 11px;
+          line-height: 1.25;
+        }
+        .leaf-item .description {
+          font-size: 10px;
+        }
+      }
+      @container orgChart (max-width: 320px) {
+        .leaf-item .name {
+          font-size: 10px;
+          line-height: 1.2;
+        }
+        .leaf-item .description {
+          font-size: 9px;
+        }
+      }
+
+      /* Collapse each team box to a single column before two side-by-side
+         boxes would run out of room (and start to overlap). */
+      @container orgChart (max-width: 760px) {
+        .leaf-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* ===================================================================
+         Cards
+         =================================================================== */
+      .card {
+        border: 1px solid #e0dede;
+        border-radius: 4px;
+        padding: 16px 14px;
+        background: #fff;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 170px;
+        max-width: 240px;
+        min-height: 96px;
+      }
+
+      .card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+        text-decoration: none;
+      }
+
+      .card.root {
+        background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+        color: #fff;
+        border: none;
+        min-width: 240px;
+        max-width: 360px;
+      }
+
+      .card.head {
+        background: linear-gradient(135deg, #50c0ff 0%, #0078d4 100%);
+        color: #fff;
+        border: none;
+        min-width: 200px;
+      }
+
+      .name {
+        font-weight: 600;
+        font-size: 15px;
+        margin-bottom: 6px;
+        line-height: 1.3;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        hyphens: auto;
+      }
+
+      .description {
+        font-size: 13px;
+        color: #0078d4;
+        line-height: 1.4;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        hyphens: auto;
+      }
+
+      .card.root .description,
+      .card.head .description {
+        color: rgba(255, 255, 255, 0.95);
+      }
+
+      .small-text {
+        font-size: 12px;
+        color: #605e5c;
+        margin-top: 4px;
+      }
+
+      .card.root .small-text,
+      .card.head .small-text {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      /* Cosmetic page padding stays viewport-based (the .container is itself the
+         query container, so it can't respond to its own container query). */
+      @media (max-width: 1024px) {
+        .container {
+          padding: 20px;
+        }
+      }
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+      }
+      @media (max-width: 480px) {
+        .container {
+          padding: 10px;
+        }
+      }
+
+      /* Chart content adapts to the container (column) width. */
+      @container orgChart (max-width: 1024px) {
+        .tree-node {
+          padding-left: 8px;
+          padding-right: 8px;
+        }
+        .card {
+          min-width: 150px;
+          max-width: 220px;
+          padding: 14px 12px;
+        }
+      }
+
+      @container orgChart (max-width: 768px) {
+        .tree-node {
+          padding-left: 6px;
+          padding-right: 6px;
+        }
+        .card {
+          min-width: 140px;
+          max-width: 200px;
+          min-height: 88px;
+          padding: 12px 10px;
+        }
+        .name {
+          font-size: 14px;
+        }
+        .description {
+          font-size: 12px;
+        }
+        .small-text {
+          font-size: 11px;
+        }
+      }
+
+      @container orgChart (max-width: 480px) {
+        .leaf-grid {
+          gap: 12px;
+          padding: 12px;
+        }
+        .card {
+          min-width: 124px;
+          max-width: 170px;
+          min-height: 80px;
+          padding: 10px 8px;
+        }
+        .name {
+          font-size: 13px;
+        }
+        .description {
+          font-size: 11px;
+        }
+        .small-text {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📊 Data &amp; Analytics Organization Chart</h1>
+      <p class="subtitle">
+        Built recursively from a flat list (NodeKey / ParentNodeKey) — works for
+        any depth, and the connectors adapt to any screen size.
+      </p>
+
+      <div class="tree-scroll">
+        <ul id="org-root" class="tree"></ul>
+      </div>
+    </div>
+
+    <script>
+      // Flat data mirroring the SharePoint list / CSV columns.
+      // Add rows at any depth — the renderer below handles it automatically.
+      // Helper keeps the deep sample structure readable.
+      function make(nodeKey, parentNodeKey, name, description, sortOrder) {
+        var slug = name.toLowerCase().replace(/[^a-z]+/g, "-");
+        return {
+          nodeKey: nodeKey,
+          parentNodeKey: parentNodeKey,
+          name: name,
+          description: description,
+          url: "https://example.com/item/" + slug,
+          sortOrder: sortOrder
+        };
+      }
+
+      // Simple 3-level structure: CEO -> VPs (branches) -> direct reports
+      // (compact 2-column leaf boxes). Mirrors mockDataService.ts.
+      var ORG_DATA = [
+        // Level 0 — CEO
+        make("TOP", "", "Alex Morgan", "Chief Executive Officer", 10),
+
+        // Level 1 — VPs (branches)
+        make("ENG", "TOP", "Priya Sharma", "VP, Engineering", 10),
+        make("PROD", "TOP", "Daniel Lee", "VP, Product", 20),
+        make("OPS", "TOP", "Maria Garcia", "VP, Operations", 30),
+
+        // Level 2 — Engineering team (leaf box)
+        make("ENG1", "ENG", "Tom Baker", "Engineering Lead", 10),
+        make("ENG2", "ENG", "Sara Khan", "Senior Engineer", 20),
+        make("ENG3", "ENG", "Hannah Wright", "Software Engineer", 30),
+
+        // Level 2 — Product team (leaf box)
+        make("PROD1", "PROD", "Emma Stone", "Product Designer", 10),
+        make("PROD2", "PROD", "Jack Taylor", "Product Manager", 20),
+
+        // Level 2 — Operations team (leaf box)
+        make("OPS1", "OPS", "Sophie Martin", "HR Lead", 10),
+        make("OPS2", "OPS", "Carlos Diaz", "Finance Lead", 20)
+      ];
+
+      // Build a tree of arbitrary depth from the flat list.
+      function buildTree(nodes) {
+        var map = {};
+        nodes.forEach(function (n) {
+          map[n.nodeKey] = Object.assign({}, n, { children: [] });
+        });
+        var roots = [];
+        Object.keys(map).forEach(function (key) {
+          var node = map[key];
+          var parent = node.parentNodeKey ? map[node.parentNodeKey] : null;
+          if (parent) {
+            parent.children.push(node);
+          } else {
+            roots.push(node);
+          }
+        });
+        (function sortRec(arr) {
+          arr.sort(function (a, b) {
+            return a.sortOrder - b.sortOrder;
+          });
+          arr.forEach(function (n) {
+            sortRec(n.children);
+          });
+        })(roots);
+        return roots;
+      }
+
+      function el(tag, className) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        return node;
+      }
+
+      function renderCard(node, depth) {
+        var card = el("a", "card");
+        if (depth === 0) card.classList.add("root");
+        else if (depth === 1) card.classList.add("head");
+        if (node.url) {
+          card.href = node.url;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+          card.title = "Open link for " + node.name;
+        }
+
+        var name = el("div", "name");
+        name.textContent = node.name;
+        card.appendChild(name);
+
+        if (node.description) {
+          var role = el("div", "description");
+          role.textContent = node.description;
+          card.appendChild(role);
+        }
+        return card;
+      }
+
+      // Recursively render a node and its descendants as nested lists.
+      function renderNode(node, depth, isOnlyChild) {
+        var li = el("li", "tree-node");
+        if (isOnlyChild) li.classList.add("only-child");
+
+        li.appendChild(renderCard(node, depth));
+
+        if (node.children.length === 0) return li;
+
+        // Leaf group: every child has no children of its own -> 2-column box.
+        var isLeafGroup = node.children.every(function (c) {
+          return c.children.length === 0;
+        });
+
+        if (isLeafGroup) {
+          var group = el("div", "leaf-group");
+          var grid = el("div", "leaf-grid");
+          if (node.children.length === 1) grid.classList.add("single-column");
+          node.children.forEach(function (child) {
+            var item = el("div", "leaf-item");
+            item.appendChild(renderCard(child, depth + 1));
+            grid.appendChild(item);
+          });
+          group.appendChild(grid);
+          li.appendChild(group);
+          return li;
+        }
+
+        // Branch row: children that themselves have reports spread horizontally.
+        var ul = el("ul", "tree-children");
+        var single = node.children.length === 1;
+        node.children.forEach(function (child) {
+          ul.appendChild(renderNode(child, depth + 1, single));
+        });
+        li.appendChild(ul);
+        return li;
+      }
+
+      var roots = buildTree(ORG_DATA);
+      var rootUl = document.getElementById("org-root");
+      var singleRoot = roots.length === 1;
+      roots.forEach(function (root) {
+        rootUl.appendChild(renderNode(root, 0, singleRoot));
+      });
+    </script>
+  </body>
+</html>

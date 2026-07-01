@@ -1,0 +1,7 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Acme Corp","ROOT","","Acme Corp","Company root","HQ","https://example.com/acme","10","Yes"
+"Sales","SALES","ROOT","Sales","Revenue team","dept:sales","https://example.com/sales","10","Yes"
+"Engineering","ENG","ROOT","Engineering","Product build","dept:eng","https://example.com/eng","20","Yes"
+"Alice","S1","SALES","Alice","Account exec","alice@example.com","https://example.com/alice","10","Yes"
+"Bob","S2","SALES","Bob","Account exec","bob@example.com","https://example.com/bob","20","Yes"
+"Carol","E1","ENG","Carol","Developer","carol@example.com","https://example.com/carol","10","Yes"

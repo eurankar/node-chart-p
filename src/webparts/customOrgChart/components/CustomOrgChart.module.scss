@@ -1,0 +1,466 @@
+.orgChart {
+  width: 100%;
+  padding: 16px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+
+  // Establish a query container so the layout responds to the WEB PART's own
+  // width (its SharePoint section/column), not the browser viewport. This makes
+  // it adapt correctly even in a narrow column on a wide desktop.
+  container: orgChart / inline-size;
+}
+
+.webPartTitle {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 32px;
+  color: #6f6f6f;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.message {
+  padding: 20px;
+  color: #605e5c;
+  font-size: 16px;
+  text-align: center;
+}
+
+.error {
+  padding: 20px;
+  background: #fde7e9;
+  border: 1px solid #f1b0b7;
+  border-radius: 2px;
+}
+
+.errorTitle {
+  font-weight: 600;
+  color: #a4262c;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.errorMessage {
+  color: #8a262c;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.setupNotice {
+  padding: 20px;
+  background: #fff4ce;
+  border: 1px solid #ffb900;
+  border-radius: 2px;
+}
+
+.setupTitle {
+  font-weight: 600;
+  color: #835c00;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.setupMessage {
+  color: #323130;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+// ============================================================================
+// Tree Layout + Adaptive Connectors
+// ----------------------------------------------------------------------------
+// Connectors are drawn with pseudo-elements relative to each node, so they
+// always line up regardless of the number of siblings, the card width, or the
+// screen size. The structure works for any depth of hierarchy.
+// ============================================================================
+$line-color: #c8c6c4;
+$line-width: 2px;
+$connector-height: 22px;
+
+// Horizontal scroll container so wide charts stay usable on small screens.
+.treeScroll {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+// Every level is a horizontal row of nodes.
+// `safe center` keeps rows centered when they fit, but falls back to start
+// alignment when a wide subtree overflows — otherwise the left side would be
+// clipped and unreachable by the horizontal scroll.
+.tree,
+.treeChildren {
+  display: flex;
+  justify-content: safe center;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Root row has no incoming line above it.
+.tree {
+  padding-top: 0;
+}
+
+// Child rows leave room above for the connectors.
+.treeChildren {
+  padding-top: $connector-height;
+}
+
+.treeNode {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $connector-height 12px 0 12px;
+  text-align: center;
+}
+
+// Horizontal connector: each node draws a half line to the left and right.
+// First child has no left half, last child has no right half, so the line
+// spans exactly between the outermost siblings — at any width.
+.treeNode::before,
+.treeNode::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: $connector-height;
+  border-top: $line-width solid $line-color;
+}
+
+.treeNode::after {
+  right: auto;
+  left: 50%;
+  border-left: $line-width solid $line-color;
+}
+
+// A lone child needs no horizontal line, just the vertical drop from its parent.
+.treeNode:only-child {
+  padding-top: $connector-height;
+}
+
+.treeNode:only-child::before,
+.treeNode:only-child::after {
+  display: none;
+}
+
+// Trim the outer halves and round the joining corners.
+.treeNode:first-child::before,
+.treeNode:last-child::after {
+  border: 0 none;
+}
+
+.treeNode:last-child::before {
+  border-right: $line-width solid $line-color;
+  border-radius: 0 6px 0 0;
+}
+
+.treeNode:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+
+// Vertical line dropping from a parent into its children's horizontal connector.
+.treeChildren::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: $connector-height;
+  border-left: $line-width solid $line-color;
+}
+
+// ----------------------------------------------------------------------------
+// Leaf group: many direct reports (with no reports of their own) are collected
+// into a single bordered box laid out in 2 columns, fed by ONE connector line
+// from the parent — instead of spreading out across the page.
+// ----------------------------------------------------------------------------
+.leafGroup {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: $connector-height;
+}
+
+// Single connector line from the parent down to the group box.
+.leafGroup::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: $connector-height;
+  border-left: $line-width solid $line-color;
+}
+
+.leafGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #e6e4e2;
+  border-radius: 10px;
+  background: #faf9f8;
+  align-items: stretch;
+}
+
+.singleColumn {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.leafItem {
+  display: flex;
+  min-width: 0;
+}
+
+.leafItem > .card {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+// ============================================================================
+// Card Styling
+// ============================================================================
+.card {
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e0dede;
+  border-radius: 4px;
+  padding: 16px 14px;
+  text-align: center;
+  min-width: 170px;
+  max-width: 240px;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px #0078d4;
+    border-color: #0078d4;
+  }
+}
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    border-color: #d2d0ce;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #323130;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.description {
+  font-size: 13px;
+  font-weight: 400;
+  color: #0078d4;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.smallText {
+  font-size: 12px;
+  color: #605e5c;
+  line-height: 1.3;
+  margin-top: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+// Level-specific card emphasis — must follow .card so gradient backgrounds win
+// when both classes are on the same element (SharePoint production bundle order).
+.rootCard {
+  min-width: 240px;
+  max-width: 360px;
+  background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+  .name,
+  .description,
+  .smallText {
+    color: #ffffff;
+  }
+}
+
+.headCard {
+  min-width: 200px;
+  background: linear-gradient(135deg, #50c0ff 0%, #0078d4 100%);
+  border: none;
+
+  .name,
+  .description,
+  .smallText {
+    color: #ffffff;
+  }
+}
+
+// ============================================================================
+// Responsive Design (container-based)
+// ----------------------------------------------------------------------------
+// These breakpoints respond to the web part's OWN width (the SharePoint
+// section/column), via the query container set on .orgChart — so the chart
+// adapts whether the page is narrow OR the web part sits in a small column on a
+// wide screen. Connectors are drawn relative to each node, so they stay aligned
+// automatically; very wide charts scroll horizontally via .treeScroll.
+// ============================================================================
+@container orgChart (max-width: 1024px) {
+  .treeNode {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .card {
+    min-width: 150px;
+    max-width: 220px;
+    padding: 14px 12px;
+  }
+}
+
+@container orgChart (max-width: 768px) {
+  .webPartTitle {
+    font-size: 24px;
+    margin-bottom: 24px;
+  }
+
+  .treeNode {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .card {
+    min-width: 140px;
+    max-width: 200px;
+    min-height: 88px;
+    padding: 12px 10px;
+  }
+
+  .name {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .description {
+    font-size: 12px;
+  }
+
+  .smallText {
+    font-size: 11px;
+  }
+}
+
+// Collapse each team box to a single column before two side-by-side boxes
+// would run out of room (and start to overlap).
+@container orgChart (max-width: 760px) {
+  .leafGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container orgChart (max-width: 480px) {
+  .webPartTitle {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .leafGrid {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .card {
+    min-width: 124px;
+    max-width: 170px;
+    min-height: 80px;
+    padding: 10px 8px;
+  }
+
+  .name {
+    font-size: 13px;
+  }
+
+  .description {
+    font-size: 11px;
+  }
+
+  .smallText {
+    font-size: 10px;
+  }
+}
+
+// ============================================================================
+// Leaf-card text shrink when space is genuinely tight
+// ----------------------------------------------------------------------------
+// Normally the lower-level (leaf) cards keep their full-size text. Only when the
+// chart sits in a narrow space — where a leaf card would otherwise squeeze words
+// down to just a few characters per line — do we step the text down so it still
+// fits cleanly. Scoped to `.leafItem` so the top-of-tree cards are unaffected,
+// and placed last so it wins over the rules above.
+// ============================================================================
+@container orgChart (max-width: 520px) {
+  .leafItem .name {
+    font-size: 13px;
+  }
+  .leafItem .description {
+    font-size: 11px;
+  }
+  .leafItem .smallText {
+    font-size: 10px;
+  }
+}
+
+@container orgChart (max-width: 400px) {
+  .leafItem .name {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .leafItem .description {
+    font-size: 10px;
+  }
+  .leafItem .smallText {
+    font-size: 9px;
+  }
+}
+
+@container orgChart (max-width: 320px) {
+  .leafItem .name {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .leafItem .description {
+    font-size: 9px;
+  }
+  .leafItem .smallText {
+    font-size: 8px;
+  }
+}

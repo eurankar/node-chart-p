@@ -1,0 +1,6 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Step 0","S0","","Step 0","Linear chain start","chain","https://example.com/s0","10","Yes"
+"Step 1","S1","S0","Step 1","Only child of S0","chain","https://example.com/s1","10","Yes"
+"Step 2","S2","S1","Step 2","Only child of S1","chain","https://example.com/s2","10","Yes"
+"Step 3","S3","S2","Step 3","Only child of S2","chain","https://example.com/s3","10","Yes"
+"Step 4","S4","S3","Step 4","Chain end (deepest single column)","chain","https://example.com/s4","10","Yes"

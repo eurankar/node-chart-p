@@ -1,0 +1,4 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Hidden 1","H1","ROOT","Hidden 1","IsVisible No","hidden","","10","No"
+"Hidden 2","H2","H1","Hidden 2","Also hidden","hidden","","10","No"
+"Root that is hidden","ROOT","","Root that is hidden","Root row but not visible","hidden","","10","No"

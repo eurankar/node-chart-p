@@ -1,0 +1,4 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Orphan root","ORPHAN","","Orphan root","ParentNodeKey points to missing TOP — becomes extra root","orphan","https://example.com/orphan","10","Yes"
+"Missing parent ref","BAD1","TOP","Should hang off TOP","TOP does not exist — treated as second root","bad","https://example.com/bad1","10","Yes"
+"Another orphan","BAD2","TOP","Another missing parent","Also becomes root — two trees, no error","bad","https://example.com/bad2","20","Yes"

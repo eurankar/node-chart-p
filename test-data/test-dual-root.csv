@@ -1,0 +1,8 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Tree One Root","T1_ROOT","","Tree One Root","First independent tree","tree:1","https://example.com/t1","10","Yes"
+"Tree One Child","T1_C1","T1_ROOT","Tree One Child","Under tree one","tree:1","https://example.com/t1c1","10","Yes"
+"Tree One Leaf","T1_L1","T1_C1","Tree One Leaf","Leaf of tree one","","https://example.com/t1l1","10","Yes"
+"Tree Two Root","T2_ROOT","","Tree Two Root","Second independent tree","tree:2","https://example.com/t2","10","Yes"
+"Tree Two Alpha","T2_A","T2_ROOT","Tree Two Alpha","Branch A","tree:2","https://example.com/t2a","10","Yes"
+"Tree Two Beta","T2_B","T2_ROOT","Tree Two Beta","Branch B","tree:2","https://example.com/t2b","20","Yes"
+"Tree Two A1","T2_A1","T2_A","Tree Two A1","Leaf under Alpha","","https://example.com/t2a1","10","Yes"

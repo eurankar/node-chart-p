@@ -1,0 +1,4 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Node A","A","B","Node A","Part of a ring — no row has empty ParentNodeKey","break:cycle","https://example.com/a","10","Yes"
+"Node B","B","C","Node B","Parent is C","break:cycle","https://example.com/b","10","Yes"
+"Node C","C","A","Node C","Parent is A (closes the ring)","break:cycle","https://example.com/c","10","Yes"

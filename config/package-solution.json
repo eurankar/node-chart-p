@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "node-chart-client-side-solution",
+    "id": "9012a702-4d59-4c08-ae49-cd5a6930e9e1",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.23.0"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Node Chart - a hierarchical chart web part"
+      },
+      "longDescription": {
+        "default": "Display any hierarchical structure (org charts, taxonomies, category trees, and more) from a SharePoint list. Configure the title and source list, and the chart renders any depth automatically."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "node-chart Feature",
+        "description": "The feature that activates elements of the node-chart solution.",
+        "id": "6d7ae3cb-fc87-4063-9ee1-32e799def8d2",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/node-chart.sppkg"
+  }
+}

@@ -1,0 +1,8 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Root","ROOT","","Mixed fields root","Tests optional and special values","mixed-test","https://example.com/root","10","Yes"
+"Full node","FULL","ROOT","Full node","Has every field filled","note:full","https://example.com/full","10","Yes"
+"Minimal node","MIN","ROOT","Minimal node","","","","0","Yes"
+"Comma & ampersand","SPECIAL","ROOT","Comma & ampersand","Title with, comma and R&D text","id:7","https://example.com/special","30","Yes"
+"No link","NOURL","ROOT","No link","Card should not be clickable","static only","","40","Yes"
+"Hidden ghost","GHOST","ROOT","Hidden ghost","IsVisible No — should not appear","hidden","","50","No"
+"Long text","LONG","ROOT","Very long name that wraps across multiple lines in a narrow column","Description also long: platform engineering, observability, and developer experience for internal tools","ext-12345","https://example.com/long","60","Yes"

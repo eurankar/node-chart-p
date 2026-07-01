@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Custom Org Chart - Local Testing</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: #f3f2f1;
+      }
+
+      .navbar {
+        background-color: #0078d4;
+        color: white;
+        padding: 16px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .container {
+        margin: 16px auto;
+        max-width: 1400px;
+        padding: 0 16px;
+      }
+
+      .workbench {
+        background-color: white;
+        border: 1px solid #d0d0d0;
+        border-radius: 2px;
+        box-shadow: 0 1.6px 3.6px rgba(0, 0, 0, 0.132);
+        min-height: 400px;
+        padding: 16px;
+      }
+
+      .loading {
+        padding: 32px;
+        text-align: center;
+        color: #666;
+      }
+
+      .error {
+        padding: 16px;
+        background-color: #fee;
+        color: #c50000;
+        border: 1px solid #ff8c00;
+        border-radius: 2px;
+        margin-bottom: 16px;
+      }
+
+      .error strong {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      #web-part-container {
+        width: 100%;
+        min-height: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <h1>Custom Org Chart - SPFx Local Workbench</h1>
+    </div>
+
+    <div class="container">
+      <div class="workbench">
+        <div id="loading" class="loading">Loading web part...</div>
+        <div id="error" class="error" style="display: none"></div>
+        <div id="web-part-container"></div>
+      </div>
+    </div>
+
+    <script>
+      console.log(
+        "Initializing Custom Org Chart web part for local testing...",
+      );
+
+      // Mock require.js for SPFX module system
+      window.require = window.require || {
+        config: function () {},
+      };
+
+      window.define = function (id, deps, factory) {
+        // Handle different define signatures
+        if (typeof deps === "function") {
+          factory = deps;
+        }
+        if (typeof factory === "function") {
+          try {
+            factory();
+          } catch (e) {
+            console.log("Module loaded:", id || "anonymous");
+          }
+        }
+      };
+      window.define.amd = true;
+
+      setTimeout(function () {
+        try {
+          document.getElementById("loading").style.display = "none";
+          console.log("Web part container ready");
+        } catch (e) {
+          console.error("Error:", e);
+          document.getElementById("error").innerHTML =
+            "<strong>Error:</strong> " + e.message;
+          document.getElementById("error").style.display = "block";
+        }
+      }, 2000);
+    </script>
+    <script src="./temp/build/manifests.js?debugManifestsFile=https%3A%2F%2Flocalhost%3A4321%2Ftemp%2Fbuild%2Fmanifests.js&debug=true&noredir=true"></script>
+  </body>
+</html>

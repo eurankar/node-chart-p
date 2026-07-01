@@ -1,0 +1,4 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Duplicate first","DUP","","Duplicate first","This row is overwritten in memory by the next row","v1","https://example.com/v1","10","Yes"
+"Duplicate second","DUP","","Duplicate second","Same NodeKey — only one survives; no error shown","v2","https://example.com/v2","20","Yes"
+"Child of dup","CHILD","DUP","Child of dup","Links to DUP — may attach to wrong survivor row","child","https://example.com/child","10","Yes"

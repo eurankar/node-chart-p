@@ -1,0 +1,2 @@
+"Title","NodeKey","ParentNodeKey","Name","Description","SmallText","Url","SortOrder","IsVisible"
+"Self parent","LOOP","LOOP","Self parent","ParentNodeKey equals NodeKey — can crash render","break:self","https://example.com/loop","10","Yes"

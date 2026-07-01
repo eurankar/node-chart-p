@@ -1,0 +1,3 @@
+"Title","NodeKey","ParentNodeKey","PersonName","RoleText","Email","ProfileUrl","SortOrder","IsVisible"
+"Wrong columns","TOP","","Should fail","Old column names from before rename","note","https://example.com","10","Yes"
+"Child","CH1","TOP","Child node","Web part expects Name column not PersonName","note","https://example.com","10","Yes"

@@ -1,0 +1,19 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "useGulp": false,
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "24.16.0",
+    "sdksVersions": {},
+    "version": "1.23.1",
+    "libraryName": "node-chart",
+    "libraryId": "9012a702-4d59-4c08-ae49-cd5a6930e9e1",
+    "environment": "spo",
+    "packageManager": "npm",
+    "solutionName": "node-chart",
+    "solutionShortDescription": "Node Chart hierarchical chart web part",
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "componentType": "webpart"
+  }
+}
